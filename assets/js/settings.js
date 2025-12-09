@@ -170,7 +170,7 @@
 				content = tinymce.get('cvs_bio').getContent({ format: 'text' });
 			} else {
 				// Fallback to textarea.
-				content = $('#cvs_bio').val();
+				content = $('#cvs_bio').val() || '';
 			}
 
 			var charCount = content.length;
