@@ -70,7 +70,33 @@ class CVS_Handler {
 			}
 			$profile_info['cvs_featured_books'] = $featured_books;
 		}
+		//get product order and remove featured books from it
+		$product_order = get_user_meta( $store_id, 'cvs_product_order', true );
+		if ( isset( $profile_info['cvs_featured_books'] ) && is_array( $profile_info['cvs_featured_books'] ) ) {
+			$featured_books_ids = array_map( function( $book ) {
+				return $book['product_id'];
+			}, $profile_info['cvs_featured_books'] );
 
+			//get all product id array and remove featured books
+			$all_products = get_posts( array(
+				'post_type'      => 'product',
+				'posts_per_page' => -1,
+				'author'         => $store_id,
+				'fields'         => 'ids',
+				'post__not_in'    => $featured_books_ids,
+			) );
+			
+			//merge products
+			if ( is_array( $product_order ) ) {
+				$product_order = array_merge( $product_order, array_diff( $all_products, $product_order ) );
+			}
+
+			if ( is_array( $product_order ) ) {
+				$product_order = array_diff( $product_order, $featured_books_ids );
+				// Update the product order without featured books.
+				update_user_meta( $store_id, 'cvs_product_order', $product_order );
+			}
+		}
 		// Update user meta with profile info.
 		update_user_meta( $store_id, 'dokan_profile_settings', $profile_info );
 	}

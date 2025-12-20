@@ -3,7 +3,7 @@
  * Plugin Name: Custom Vendor Store
  * Plugin URI: https://github.com/abuhenaa
  * Description: Customizes the vendor store page with gallery, bio, featured books, and book reordering.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: Abu Hena
  * Author URI: https://github.com/abuhenaa
  * Text Domain: custom-vendor-store

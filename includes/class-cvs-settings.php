@@ -275,19 +275,24 @@ class CVS_Settings {
 		}
 
 		$products_order = get_user_meta( $vendor_id, 'cvs_product_order', true );
-		// remove the featured products
-		if( is_array( $products_order ) ){
-			$products_order = array_diff( $products_order, $featured_books_ids );
-		}
+		
 		// Get vendor's products with their order.
 		$args = array(
 			'post_type'      => 'product',
 			'posts_per_page' => -1,
 			'post_status'    => 'publish',
 			'author'         => $vendor_id,
-			'post__in'       => $products_order,
-			'orderby'        => 'post__in',
 		);
+		// remove the featured products
+		if( is_array( $products_order ) && ! empty( $products_order ) ){
+			$products_order = array_diff( $products_order, $featured_books_ids );
+			$args['post__in'] = $products_order;
+			$args['orderby'] = 'post__in';
+		}
+
+		if( is_array( $featured_books_ids ) && ! empty( $featured_books_ids ) ){
+			$args['post__not_in'] = $featured_books_ids;
+		}
 
 		$products = get_posts( $args );
 
