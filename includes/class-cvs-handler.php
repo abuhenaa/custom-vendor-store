@@ -22,7 +22,6 @@ class CVS_Handler {
 	public static function init() {
 		add_action( 'dokan_store_profile_saved', array( __CLASS__, 'save_custom_settings' ) );
 		add_action( 'wp_ajax_cvs_save_library_order', array( __CLASS__, 'save_library_order' ) );
-		add_action( 'wp_ajax_cvs_get_image_url', array( __CLASS__, 'get_image_url' ) );
 	}
 
 	/**
@@ -122,23 +121,5 @@ class CVS_Handler {
 		update_user_meta( $user_id, 'cvs_product_order', $product_order );
 
 		wp_send_json_success( array( 'message' => __( 'Library order saved successfully', 'custom-vendor-store' ) ) );
-	}
-
-	/**
-	 * Get image URL via AJAX
-	 */
-	public static function get_image_url() {
-		if ( ! isset( $_POST['image_id'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Image ID not provided', 'custom-vendor-store' ) ) );
-		}
-
-		$image_id = intval( $_POST['image_id'] );
-		$image_url = wp_get_attachment_url( $image_id );
-
-		if ( ! $image_url ) {
-			wp_send_json_error( array( 'message' => __( 'Image not found', 'custom-vendor-store' ) ) );
-		}
-
-		wp_send_json_success( array( 'url' => $image_url ) );
 	}
 }

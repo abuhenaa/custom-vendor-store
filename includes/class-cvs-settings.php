@@ -61,6 +61,14 @@ class CVS_Settings {
 			array(),
 			CVS_PLUGIN_VERSION
 		);
+		wp_localize_script(
+			'cvs-settings',
+			'CVSMedia',
+			array(
+				'nonce' => wp_create_nonce( 'media-form' ),
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+			)
+		);
 	}
 
 	/**

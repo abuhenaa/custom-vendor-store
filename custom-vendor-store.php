@@ -3,7 +3,7 @@
  * Plugin Name: Custom Vendor Store
  * Plugin URI: https://github.com/abuhenaa
  * Description: Customizes the vendor store page with gallery, bio, featured books, and book reordering.
- * Version: 1.0.4
+ * Version: 1.0.6
  * Author: Abu Hena
  * Author URI: https://github.com/abuhenaa
  * Text Domain: custom-vendor-store
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'CVS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CVS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'CVS_PLUGIN_VERSION', '1.0' );
+define( 'CVS_PLUGIN_VERSION', '1.0.6' );
 
 // Load plugin files.
 require_once CVS_PLUGIN_DIR . 'includes/class-cvs-settings.php';

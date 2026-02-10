@@ -4,136 +4,101 @@
 	/**
 	 * Gallery Upload Handler
 	 */
-	var CVSGallery = {
-		maxImages: 3,
+/**
+ * CVS Gallery Uploader
+ * Clean, Dokan safe, frontend safe
+ */
 
-		init: function() {
-			this.bindEvents();
-		},
+    var maxImages = 3;
+    var frame = null;
 
-		bindEvents: function() {
-			var self = this;
+    function getIds() {
+        try {
+            return JSON.parse($('#cvs-gallery-images').val()) || [];
+        } catch (e) {
+            return [];
+        }
+    }
 
-			// Upload button click.
-			$(document).on('click', '.cvs-gallery-upload-btn', function(e) {
-				e.preventDefault();
-				self.openMediaUploader();
-			});
+    function setIds(ids) {
+        $('#cvs-gallery-images').val(JSON.stringify(ids));
+    }
 
-			// Remove thumbnail click.
-			$(document).on('click', '.cvs-gallery-remove-thumb', function(e) {
-				e.preventDefault();
-				var $thumb = $(this).closest('.cvs-gallery-thumb');
-				var imageId = $thumb.data('image-id');
-				self.removeImage(imageId);
-			});
-		},
+    function renderPreview(ids) {
+        var $preview = $('.cvs-gallery-preview');
+        $preview.empty();
 
-		openMediaUploader: function() {
-			var self = this;
-			var currentImages = self.getSelectedImages();
-			
-			var frame = wp.media({
-				title: 'Select Gallery Photos',
-				button: {
-					text: 'Use Photos'
-				},
-				multiple: true,
-				library: {
-					type: 'image'
-				}
-			});
+        ids.forEach(function (id) {
+            var attachment = wp.media.attachment(id);
+            attachment.fetch().then(function () {
+                var url = attachment.get('url');
 
-			frame.on('select', function() {
-				var selection = frame.state().get('selection');
-				var newImages = [];
+                var $thumb = $(
+                    '<div class="cvs-gallery-thumb" data-image-id="' + id + '">' +
+                        '<img src="' + url + '" alt="Gallery">' +
+                        '<a href="#" class="cvs-gallery-remove-thumb">' +
+                            '<span class="dashicons dashicons-no-alt"></span>' +
+                        '</a>' +
+                    '</div>'
+                );
 
-				selection.each(function(attachment) {
-					newImages.push(attachment.id);
-				});
+                $preview.append($thumb);
+            });
+        });
+    }
 
-				// Combine with existing images and limit to max.
-				var allImages = currentImages.concat(newImages);
-				allImages = allImages.slice(0, self.maxImages);
+    $(document).on('click', '.cvs-gallery-upload-btn', function (e) {
+        e.preventDefault();
 
-				// Remove duplicates.
-				allImages = allImages.filter(function(value, index, self) {
-					return self.indexOf(value) === index;
-				});
+        if (frame) {
+            frame.open();
+            return;
+        }
 
-				self.updateGallery(allImages);
-			});
+        frame = wp.media({
+            frame: 'post',
+            state: 'insert',
+            title: 'Select Gallery Photos',
+            button: { text: 'Use Photos' },
+            multiple: true,
+            library: { type: 'image' }
+        });
 
-			frame.open();
-		},
+        frame.on('insert', function () {
+            var ids = getIds();
+            var selection = frame.state().get('selection');
 
-		getSelectedImages: function() {
-			var $input = $('#cvs-gallery-images');
-			var json = $input.val();
-			
-			if ( ! json ) {
-				return [];
-			}
+            selection.each(function (attachment) {
+                ids.push(attachment.id);
+            });
 
-			try {
-				return JSON.parse(json);
-			} catch(e) {
-				return [];
-			}
-		},
+            ids = ids.filter(function (v, i, a) {
+                return a.indexOf(v) === i;
+            }).slice(0, maxImages);
 
-		updateGallery: function(imageIds) {
-			var self = this;
-			var $preview = $('.cvs-gallery-preview');
-			var $input = $('#cvs-gallery-images');
+            setIds(ids);
+            renderPreview(ids);
+        });
 
-			// Update hidden input.
-			$input.val(JSON.stringify(imageIds));
+        frame.open();
+    });
 
-			// Rebuild preview.
-			$preview.empty();
+    $(document).on('click', '.cvs-gallery-remove-thumb', function (e) {
+        e.preventDefault();
 
-			imageIds.forEach(function(imageId) {
-				self.addThumbnail(imageId);
-			});
-		},
+        var id = $(this).closest('.cvs-gallery-thumb').data('image-id');
+        var ids = getIds().filter(function (v) {
+            return v !== id;
+        });
 
-		addThumbnail: function(imageId) {
-			var $preview = $('.cvs-gallery-preview');
-			
-			// Get image URL via AJAX.
-			$.ajax({
-				url: ajaxurl,
-				type: 'POST',
-				data: {
-					action: 'cvs_get_image_url',
-					image_id: imageId
-				},
-				success: function(response) {
-					if ( response.success ) {
-						var imageUrl = response.data.url;
-						var $thumb = $(
-							'<div class="cvs-gallery-thumb" data-image-id="' + imageId + '">' +
-							'<img src="' + imageUrl + '" alt="Gallery">' +
-							'<a href="#" class="cvs-gallery-remove-thumb" title="Remove">' +
-							'<span class="dashicons dashicons-no-alt"></span>' +
-							'</a>' +
-							'</div>'
-						);
-						$preview.append($thumb);
-					}
-				}
-			});
-		},
+		$(this).closest('.cvs-gallery-thumb').remove();
 
-		removeImage: function(imageId) {
-			var currentImages = this.getSelectedImages();
-			var newImages = currentImages.filter(function(id) {
-				return id != imageId;
-			});
-			this.updateGallery(newImages);
-		}
-	};
+        setIds(ids);
+    });
+
+    // Initial render if input already has data
+    renderPreview(getIds());
+
 
 	/**
 	 * Bio Character Counter
@@ -237,7 +202,6 @@
 	 * Initialize on document ready
 	 */
 	$(function() {
-		CVSGallery.init();
 		CVSBioCounter.init();
 		CVSLibraryReorder.init();
 	});
